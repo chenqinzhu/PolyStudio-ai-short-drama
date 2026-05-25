@@ -3,6 +3,7 @@ SiliconFlow LLM 实现
 """
 import os
 import logging
+from typing import Optional
 from langchain_openai import ChatOpenAI
 from app.llm.base import BaseLLMProvider
 
@@ -24,9 +25,18 @@ class SiliconFlowLLMProvider(BaseLLMProvider):
                 "可参考 env.example（cp env.example .env）。"
             )
     
-    def create_model(self) -> ChatOpenAI:
+    def create_model(
+        self,
+        max_tokens: Optional[int] = None,
+        thinking_enabled: Optional[bool] = None,
+    ) -> ChatOpenAI:
         """创建 SiliconFlow ChatModel 实例"""
-        logger.info(f"🔷 创建 SiliconFlow LLM: model={self.model_name}, base_url={self.base_url}")
+        output_tokens = max_tokens or 2048
+        # TODO: 如后续 SiliconFlow 模型暴露 reasoning 控制参数，可在此接入 thinking_enabled。
+        logger.info(
+            f"🔷 创建 SiliconFlow LLM: model={self.model_name}, "
+            f"base_url={self.base_url}, max_tokens={output_tokens}"
+        )
         
         model = ChatOpenAI(
             model=self.model_name,
@@ -34,7 +44,7 @@ class SiliconFlowLLMProvider(BaseLLMProvider):
             base_url=self.base_url,
             temperature=0.7,
             streaming=True,  # 启用流式输出
-            max_tokens=2048,
+            max_tokens=output_tokens,
             # 关键：禁止并行工具调用，强制"一次调用一个工具 -> 等结果 -> 再下一次"
             model_kwargs={"parallel_tool_calls": False},
         )

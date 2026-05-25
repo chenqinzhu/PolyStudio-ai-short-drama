@@ -549,6 +549,11 @@ const ChatInterface = ({ initialCanvasId, theme, onToggleTheme, onSetTheme }: Ch
                 if (typeof result.image_url === 'string' && result.image_url) {
                   enqueueMedia({ type: 'image', url: result.image_url })
                 }
+                if (Array.isArray(result.image_urls)) {
+                  result.image_urls
+                    .filter((url: unknown): url is string => typeof url === 'string' && url.length > 0)
+                    .forEach((url: string) => enqueueMedia({ type: 'image', url }))
+                }
                 const vUrl = result.video_url || result.video_path
                 if (typeof vUrl === 'string' && vUrl) {
                   enqueueMedia({ type: 'video', videoUrl: vUrl })
@@ -903,6 +908,14 @@ const ChatInterface = ({ initialCanvasId, theme, onToggleTheme, onSetTheme }: Ch
                       if (typeof result.image_url === 'string' && result.image_url) {
                         enqueueMedia({ type: 'image', url: result.image_url })
                         scrollToBottom('auto')
+                      }
+                      if (Array.isArray(result.image_urls)) {
+                        result.image_urls
+                          .filter((url: unknown): url is string => typeof url === 'string' && url.length > 0)
+                          .forEach((url: string) => enqueueMedia({ type: 'image', url }))
+                        if (result.image_urls.length > 0) {
+                          scrollToBottom('auto')
+                        }
                       }
                       // 处理视频结果（支持 video_url 和 video_path 两种字段名）
                       const videoUrl = result.video_url || result.video_path

@@ -11,7 +11,11 @@ class BaseLLMProvider(ABC):
     """LLM 提供商基础类"""
     
     @abstractmethod
-    def create_model(self) -> BaseChatModel:
+    def create_model(
+        self,
+        max_tokens: Optional[int] = None,
+        thinking_enabled: Optional[bool] = None,
+    ) -> BaseChatModel:
         """
         创建 LangChain ChatModel 实例
         
